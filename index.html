@@ -543,13 +543,13 @@
         </div>
 
         <div class="space-y-2">
-          <label for="profile-api-input" class="block text-xs font-bold text-slate-700 dark:text-slate-300">내 프로필 키 (아무 비밀 문구나 가능)</label>
+          <label for="profile-api-input" class="block text-xs font-bold text-slate-700 dark:text-slate-300">내 Gemini API 키 (또는 프로필 문구)</label>
           <input id="profile-api-input" type="password" autocomplete="off" placeholder="예: 나만의 비밀 문구 또는 개인 API 키" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
           <label class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 cursor-pointer select-none">
             <input id="profile-remember-chk" type="checkbox" class="rounded text-brand-600" />
             <span>이 기기에 키 기억하기 (공용 PC에서는 끄세요)</span>
           </label>
-          <p class="text-[11px] text-slate-400 leading-relaxed">AI 기능은 서버 API가 처리하므로 Gemini 키가 필요 없어요. 같은 문구를 입력하면 같은 프로필로 인식되어 숨긴 행사가 그대로 불러와집니다. 입력값은 서버로 전송되지 않고 이 브라우저에만 보관됩니다.</p>
+          <p class="text-[11px] text-slate-400 leading-relaxed">내 Gemini API 키(AIza...)를 넣으면, 서버에 키가 설정돼 있지 않을 때 그 키로 AI 기능이 작동해요. 같은 키(문구)를 입력하면 같은 프로필로 인식되어 숨긴 행사도 그대로 불러와집니다. 키는 AI 요청을 보낼 때만 서버로 전달되고 서버에 저장되지 않으며, '이 기기에 키 기억하기'를 켜야 이 브라우저에 보관됩니다.</p>
           <div class="flex gap-2">
             <button id="btn-profile-save" type="button" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-brand-600 to-teal-500 text-white cursor-pointer">저장하고 적용</button>
             <button id="btn-profile-guest" type="button" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer">게스트로 전환</button>
@@ -1355,7 +1355,7 @@
         res = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({ ...payload, userKey: getApiKey() })
         });
       } catch (e) {
         throw new Error("서버에 연결할 수 없어요. Vercel에 배포된 주소(또는 vercel dev)에서 열었는지 확인해주세요.");
@@ -1682,9 +1682,9 @@
       "내 프로필 · 숨김 목록 저장": "My profile · Saved hidden list",
       "개인 API 키 설정": "Personal key settings",
       "현재 프로필": "Current profile",
-      "내 프로필 키 (아무 비밀 문구나 가능)": "My profile key (any secret phrase works)",
+      "내 Gemini API 키 (또는 프로필 문구)": "My Gemini API key (or profile phrase)",
       "이 기기에 키 기억하기 (공용 PC에서는 끄세요)": "Remember key on this device (turn off on shared PCs)",
-      "AI 기능은 서버 API가 처리하므로 Gemini 키가 필요 없어요. 같은 문구를 입력하면 같은 프로필로 인식되어 숨긴 행사가 그대로 불러와집니다. 입력값은 서버로 전송되지 않고 이 브라우저에만 보관됩니다.": "AI features run on the server API, so you don't need a Gemini key. Entering the same phrase is recognized as the same profile and brings back your hidden events. Your input is never sent to the server; it stays in this browser only.",
+      "내 Gemini API 키(AIza...)를 넣으면, 서버에 키가 설정돼 있지 않을 때 그 키로 AI 기능이 작동해요. 같은 키(문구)를 입력하면 같은 프로필로 인식되어 숨긴 행사도 그대로 불러와집니다. 키는 AI 요청을 보낼 때만 서버로 전달되고 서버에 저장되지 않으며, '이 기기에 키 기억하기'를 켜야 이 브라우저에 보관됩니다.": "If you enter your own Gemini API key (AIza...), AI features use it whenever the server has no key configured. Entering the same key (or phrase) is recognized as the same profile and brings back your hidden events. The key is only sent to the server with AI requests and is never stored there; it stays in this browser only if 'Remember key on this device' is on.",
       "저장하고 적용": "Save & apply", "게스트로 전환": "Switch to guest",
       "숨김 목록 백업 · 다른 기기로 옮기기": "Back up hidden list · Move to another device",
       "내보내기(복사)": "Export (copy)", "가져오기(합치기)": "Import (merge)", "이 프로필 데이터 삭제": "Delete this profile's data",
@@ -1895,7 +1895,7 @@
         const res = await fetch("/api/translate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ texts })
+          body: JSON.stringify({ texts, userKey: getApiKey() })
         });
         const data = await res.json();
         if (!res.ok || !data.success || data.translations.length !== texts.length) throw new Error("translate failed");
