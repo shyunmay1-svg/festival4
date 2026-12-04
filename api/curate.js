@@ -23,6 +23,13 @@ const MAX_NOTE = 200;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 // 서버리스 인스턴스 단위의 간이 요청 제한 (완전한 방어는 아님)
+// 서버 환경변수 GEMINI_API_KEY를 우선 사용하고, 없을 때만 사용자가 프로필에 넣은 Gemini 키(AIza...)를 사용
+function pickApiKey(userKey) {
+  if (process.env.GEMINI_API_KEY) return process.env.GEMINI_API_KEY;
+  const k = String(userKey ?? '').trim();
+  return /^AIza[0-9A-Za-z_-]{20,80}$/.test(k) ? k : '';
+}
+
 const hits = new Map();
 function isRateLimited(ip, limit = 8, windowMs = 60_000) {
   const now = Date.now();
@@ -151,17 +158,17 @@ export default async function handler(req, res) {
     return res.status(429).json({ success: false, error: '요청이 너무 많습니다. 잠시 후 다시 시도해주세요.' });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    return res.status(500).json({ success: false, error: '서버 환경변수 GEMINI_API_KEY가 설정되지 않았습니다.' });
-  }
-
   try {
     let body = req.body;
     if (typeof body === 'string') {
       try { body = JSON.parse(body); } catch { body = {}; }
     }
     body = body || {};
+
+    const apiKey = pickApiKey(body.userKey);
+    if (!apiKey) {
+      return res.status(500).json({ success: false, error: '서버 환경변수 GEMINI_API_KEY가 설정되지 않았습니다.' });
+    }
 
     const month = normalizeMonth(body.month) || normalizeMonth(todayKST().slice(5, 7));
     const category = CATEGORIES.includes(body.category) ? body.category : '전체';
