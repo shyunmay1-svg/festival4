@@ -546,7 +546,7 @@
           <label for="profile-api-input" class="block text-xs font-bold text-slate-700 dark:text-slate-300">내 Gemini API 키 (또는 프로필 문구)</label>
           <input id="profile-api-input" type="password" autocomplete="off" placeholder="예: 나만의 비밀 문구 또는 개인 API 키" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
           <label class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 cursor-pointer select-none">
-            <input id="profile-remember-chk" type="checkbox" class="rounded text-brand-600" />
+            <input id="profile-remember-chk" type="checkbox" checked class="rounded text-brand-600" />
             <span>이 기기에 키 기억하기 (공용 PC에서는 끄세요)</span>
           </label>
           <p class="text-[11px] text-slate-400 leading-relaxed">내 Gemini API 키(AIza...)를 넣으면, 서버에 키가 설정돼 있지 않을 때 그 키로 AI 기능이 작동해요. 같은 키(문구)를 입력하면 같은 프로필로 인식되어 숨긴 행사도 그대로 불러와집니다. 키는 AI 요청을 보낼 때만 서버로 전달되고 서버에 저장되지 않으며, '이 기기에 키 기억하기'를 켜야 이 브라우저에 보관됩니다.</p>
@@ -966,6 +966,7 @@
       document.getElementById("profile-api-input").value = "";
       refreshAllViews();
       showToast("프로필이 적용되었습니다. 숨김 목록이 이 프로필로 저장돼요!", "success");
+      if (!/^AIza/.test(key)) setTimeout(() => showToast("AI 기능을 쓰려면 AIza로 시작하는 Gemini 키가 필요해요. (입력값은 프로필 이름표로만 저장됐어요)", "info"), 600);
     }
 
     function switchToGuest() {
@@ -1700,6 +1701,9 @@
       "Gemini API 연동 중 오류가 발생했습니다.": "An error occurred while calling the Gemini API.",
       "AI 응답을 해석하지 못했습니다. 다시 시도해주세요.": "Couldn't read the AI response. Please try again.",
       "서버 환경변수 GEMINI_API_KEY가 설정되지 않았습니다.": "The server environment variable GEMINI_API_KEY is not set.",
+      "입력한 키가 Gemini API 키 형식이 아니에요. AIza로 시작하는 키를 넣어주세요.": "That key isn't in Gemini API key format. Please enter a key starting with AIza.",
+      "서버에 GEMINI_API_KEY가 없고, 내 설정(🔑)에도 Gemini 키가 입력되지 않았어요.": "The server has no GEMINI_API_KEY and no Gemini key is entered in Settings (🔑).",
+      "AI 기능을 쓰려면 AIza로 시작하는 Gemini 키가 필요해요. (입력값은 프로필 이름표로만 저장됐어요)": "AI features need a Gemini key starting with AIza. (What you entered was saved only as a profile name.)",
       "허용되지 않은 출처입니다.": "This origin is not allowed.",
       // ── 속성(title/placeholder)
       "관심없는 일정 숨기기": "Hide events you're not interested in",
