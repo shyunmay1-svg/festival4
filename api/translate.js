@@ -23,6 +23,12 @@ function pickApiKey(userKey) {
   return /^AIza[0-9A-Za-z_-]{20,80}$/.test(k) ? k : '';
 }
 
+function noKeyMessage(userKey) {
+  return String(userKey ?? '').trim()
+    ? '입력한 키가 Gemini API 키 형식이 아니에요. AIza로 시작하는 키를 넣어주세요.'
+    : '서버에 GEMINI_API_KEY가 없고, 내 설정(🔑)에도 Gemini 키가 입력되지 않았어요.';
+}
+
 const hits = new Map();
 function isRateLimited(ip, limit = 20, windowMs = 60_000) {
   const now = Date.now();
@@ -95,7 +101,7 @@ export default async function handler(req, res) {
     if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } }
     const apiKey = pickApiKey(body?.userKey);
     if (!apiKey) {
-      return res.status(500).json({ success: false, error: '서버 환경변수 GEMINI_API_KEY가 설정되지 않았습니다.' });
+      return res.status(500).json({ success: false, code: 'NO_KEY', error: noKeyMessage(body?.userKey) });
     }
     const raw = Array.isArray(body?.texts) ? body.texts : [];
     const texts = raw.slice(0, MAX_ITEMS).map((t) => String(t ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, MAX_EACH));
